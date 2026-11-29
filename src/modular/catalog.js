@@ -46,7 +46,7 @@
     { key: 'plateH', label: 'Max print height', type: 'range', group: 'print', min: 100, max: 400, step: 1, unit: 'mm', default: 180 },
     { key: 'grid', label: 'Snap', type: 'select', group: 'layout', default: 5,
       options: [{ value: 1, label: '1 mm' }, { value: 5, label: '5 mm' }, { value: 10, label: '10 mm' }] },
-    // advanced: dovetail profile (same as the classic organizer), finishing radii, drawer fit
+    // advanced: dovetail profile, finishing radii, drawer fit
     { key: 'tabDepth', min: 1.5, max: 6, default: 3.2 },
     { key: 'tabNeck', min: 3, max: 14, default: 6 },
     { key: 'tabAngle', min: 5, max: 25, default: 14 },

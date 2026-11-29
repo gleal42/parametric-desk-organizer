@@ -1,7 +1,7 @@
-# Modular builder: design
+# Design
 
-The classic organizer is one fixed layout (pens, books, post-its) that can be split
-into dovetailed parts. The modular builder turns that idea around: the organizer is
+The organizer started as one fixed layout (pens, books, post-its) split into
+dovetailed parts. The builder turns that idea around: the organizer is
 **assembled from modules** that the user picks, sizes and arranges on the desk plan,
 and every pair of modules that share an edge is joined with the same sliding
 dovetails. Each module is one printable part (a drawer cabinet adds its drawers).
@@ -28,9 +28,9 @@ dovetails. Each module is one printable part (a drawer cabinet adds its drawers)
 | `src/modular/kernel.js` | Builds watertight meshes for every part with Manifold (WASM). STL and ZIP export. |
 | `src/modular/kernel-stub.js` | Same API, plain boxes. Only for UI development (`KERNEL=stub npm run build`). |
 | `src/modular/editor.js` | Pure editing helpers for the UI: snapping, placing, moving, resizing with push, rotate, duplicate, history. |
-| `src/builder.html` | The builder UI template. `scripts/build.js` inlines the modules above and Manifold into `dist/builder.html`. |
-| `scripts/export-modular.js` | Design JSON in, STLs out. |
-| `scripts/test-modular.js` | Random layouts; checks solids, clearances, slide-ability, overhangs, plate fit. |
+| `src/index.html` | The builder UI template. `scripts/build.js` inlines the modules above and Manifold into `dist/index.html`. |
+| `scripts/export-stl.js` | Design JSON or template id in, STLs out. |
+| `scripts/test-geometry.js` | Random layouts; checks solids, clearances, slide-ability, overhangs, plate fit. |
 
 All `src/modular/*.js` files are UMD: `module.exports` in Node, a global in the page
 (`ModularCatalog`, `ModularLayout`, `ModularEditor`, `ModularKernel`).
@@ -138,7 +138,7 @@ kernel.dispose()
   connected piece and positive volume).
 - Inside its footprint, except for its dovetail tabs.
 - Contact faces flat, `gap / 2` behind the joint plane. Exposed stretches ribbed when
-  `side.ribbed`: half-round ribs like the classic organizer (pitch adjusted so a whole
+  `side.ribbed`: half-round ribs (pitch adjusted so a whole
   number fits each run, crests on the footprint edge, grooves `ribDepth` deeper),
   running round rounded corners without a break.
 - Base chamfer (`chamfer`) round the whole outline including tabs; slots flare by the
@@ -164,8 +164,7 @@ kernel.dispose()
 
 ## Builder UI
 
-One page, phone first (bottom sheet) with a sidebar on wide screens, in the same
-visual language as the classic viewer.
+One page, phone first (bottom sheet) with a sidebar on wide screens.
 
 - **3D view**: orbit, tap a module to select it, labels, exploded view, drawers open.
 - **Plan view**: top-down editor. Drag to move (snaps to the grid and to neighbours),
@@ -181,7 +180,7 @@ visual language as the classic viewer.
 
 ## Tests
 
-`node scripts/test-modular.js [count] [seed]` builds every template plus random
+`node scripts/test-geometry.js [count] [seed]` builds every template plus random
 layouts and checks, for each part and each pair of neighbours:
 
 - closed solid, one piece, positive volume, inside its allowed envelope;
@@ -191,3 +190,7 @@ layouts and checks, for each part and each pair of neighbours:
   out of its bay, without touching anything;
 - no unsupported overhangs except declared bridges;
 - every part of every template fits the default plate.
+
+`node scripts/test-editor.js` checks the editing rules: snapping, placing, moving,
+resizing with push, rotate, duplicate and undo, plus a random run that must never
+produce overlapping modules or out-of-range sizes.

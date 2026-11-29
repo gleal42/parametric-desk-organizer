@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-/* The modular builder. Same visual language as the classic viewer (src/template.html): a full-bleed stage beside
+/* The modular desk organizer builder: a full-bleed stage beside
    a slim instrument panel, right sidebar on wide screens, bottom sheet on phones. The stage shows either the 3D
    view (canvas) or the plan editor (svg). */
 :root {
@@ -1102,7 +1102,7 @@ window['__MANIFOLD_' + 'WASM_B64__'] = "__MANIFOLD_WASM_B64__";
       sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 20; sc.far = 1300 + r; sc.updateProjectionMatrix();
     }
     // The title block takes a band at the top of the stage: the camera's principal point is pushed down by half
-    // of it (setViewOffset) and framing uses only the area below, as in the classic viewer.
+    // of it (setViewOffset) and framing uses only the area below.
     function tans() {
       var s = viewSize(), t = Math.tan(G.camera.fov * Math.PI / 360), F = s.h + G.pad;
       return { v: t * (s.h - G.pad) / F, h: t * s.w / F };

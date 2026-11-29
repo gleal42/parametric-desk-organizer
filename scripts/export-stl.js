@@ -1,25 +1,39 @@
-// Exports STLs from the same geometry the viewer uses: one file per printable part, each turned and
-// centred the way it fits the plate (the viewer's zip contains the same files).
-// Usage: node scripts/export-stl.js '{"pensH":100,"split":"2"}' [outDir]
+// Exports a modular design as print-ready files: one STL per part (already turned for the plate), design.json
+// and README.txt. The same kernel as the builder page, so the files match what the page downloads.
+// Usage: node scripts/export-stl.js [design.json | templateId] [outDir]      (default: desk-set -> out)
+//        node scripts/export-stl.js --examples [dir]    writes every template's design.json (no STLs)
 const fs = require('fs');
 const path = require('path');
-const THREE = require('three');
-const G = require('../src/organizer-geom.js');
-const params = process.argv[2] ? JSON.parse(process.argv[2]) : {};
-const model = G.build(THREE, params);
-const r = Math.round;
-const dir = process.argv[3] || 'out';
-const base = `ribbed-organizer-${r(model.size.L)}x${r(model.size.W)}x${r(model.size.H)}`;
-const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-fs.mkdirSync(dir, { recursive: true });
-console.log(`${base}: ${model.count} part${model.count > 1 ? 's' : ''} for a ${model.params.plate} mm plate`);
-model.parts.forEach((p, i) => {
-  const file = path.join(dir, base + (model.count > 1 ? `-part${i + 1}-${slug(p.name)}` : '') + '.stl');
-  fs.writeFileSync(file, Buffer.from(G.toSTL(p, { place: true })));
-  const f = p.fit;
-  console.log(`  wrote ${file}  ${r(p.size.L)} x ${r(p.size.W)} x ${r(p.size.H)} mm, ${p.triangles} triangles, ` +
-    (f.fits ? `fits${f.angle ? ' at ' + f.angle + '°' : ''}` : `TOO BIG (${r(f.size)} mm)`));
-});
-for (const p of model.pockets) {
-  console.log(`  ${p.name.padEnd(9)} inside ${r(p.ext.u1 - p.ext.u0)} x ${r(p.ext.v1 - p.ext.v0)} x ${r(p.depth)} mm`);
+const C = require('../src/modular/catalog.js');
+const K = require('../src/modular/kernel.js');
+
+function loadDesign(arg) {
+  if (!arg) return C.template('desk-set');
+  if (C.TEMPLATES.some(t => t.id === arg)) return C.template(arg);
+  if (!fs.existsSync(arg)) throw new Error('"' + arg + '" is neither a design file nor a template (' + C.TEMPLATES.map(t => t.id).join(', ') + ').');
+  return C.parse(fs.readFileSync(arg, 'utf8'));
 }
+
+(async () => {
+  if (process.argv[2] === '--examples') {
+    const dir = process.argv[3] || path.join(__dirname, '..', 'examples');
+    fs.mkdirSync(dir, { recursive: true });
+    C.TEMPLATES.forEach(t => { fs.writeFileSync(path.join(dir, t.id + '.json'), C.serialize(C.template(t.id)) + '\n'); console.log('wrote ' + path.join(dir, t.id + '.json')); });
+    return;
+  }
+  const design = loadDesign(process.argv[2]), dir = process.argv[3] || path.join('out', 'modular');
+  const kernel = await K.load(), result = kernel.build(design), files = kernel.exportFiles(result, design), r = Math.round;
+  fs.mkdirSync(dir, { recursive: true });
+  const A = result.analysis;
+  console.log(`${A.design.name}: ${r(A.size.w)} x ${r(A.size.d)} x ${r(A.size.h)} mm, ${result.parts.length} parts for a ${A.settings.plate} mm plate`);
+  files.forEach((f, i) => {
+    fs.writeFileSync(path.join(dir, f.name), typeof f.data === 'string' ? f.data : Buffer.from(f.data));
+    const p = result.parts[i];
+    if (!p) { console.log('  wrote ' + path.join(dir, f.name)); return; }
+    const s = p.print.size, fit = p.print.fits ? 'fits' + (p.print.angle ? ' at 45°' : '') : p.print.tall ? 'TOO TALL' : 'TOO BIG';
+    console.log(`  wrote ${path.join(dir, f.name)}  ${s[0].toFixed(1)} x ${s[1].toFixed(1)} x ${s[2].toFixed(1)} mm, ${p.triangles} triangles, ${fit}` + (p.print.bridge ? `, bridges ${r(p.print.bridge)} mm` : ''));
+  });
+  result.warnings.forEach(w => console.log('  ' + (w.level === 'error' ? 'ERROR' : 'note') + ': ' + w.message));
+  kernel.dispose();
+  if (!A.ok) process.exitCode = 1;
+})().catch(e => { console.error(e.message || e); process.exit(1); });

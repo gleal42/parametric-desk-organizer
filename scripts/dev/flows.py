@@ -1,4 +1,4 @@
-"""End-to-end flows through dist/builder.html in headless Chrome (build it first: node scripts/build.js).
+"""End-to-end flows through dist/index.html in headless Chrome (build it first: node scripts/build.js).
    python3 scripts/dev/flows.py [section ...]     sections: see SECTIONS at the bottom; default all.
 Every section runs in a fresh browser context and fails on any console error or page error."""
 import json
