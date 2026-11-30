@@ -36,7 +36,7 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
-  /* ---------- STL and ZIP (same as the classic organizer) ---------- */
+  /* ---------- STL and ZIP ---------- */
   function stlBytes(p, ix) {
     var nt = ix.length / 3, buf = new ArrayBuffer(84 + nt * 50), dv = new DataView(buf), o = 84, t, k, kept = 0;
     var head = 'Modular desk organizer (mm)';

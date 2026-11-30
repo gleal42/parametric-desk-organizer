@@ -1,14 +1,13 @@
 {
   "name": "parametric-desk-organizer",
-  "version": "0.3.0",
-  "description": "Parametric ribbed desk organizer with a Three.js viewer and STL export",
+  "version": "0.4.0",
+  "description": "Modular, ribbed desk organizer builder: compartments, tool blocks, stands and drawers joined by sliding dovetails, with STL export",
   "license": "MIT",
   "private": true,
   "scripts": {
     "build": "node scripts/build.js",
-    "stl": "node scripts/export-stl.js",
-    "test": "node scripts/test-geometry.js 60 && node scripts/test-modular.js 60",
-    "stl:modular": "node scripts/export-modular.js"
+    "test": "node scripts/test-geometry.js 60 && node scripts/test-editor.js",
+    "stl": "node scripts/export-stl.js"
   },
   "devDependencies": {
     "manifold-3d": "^3.5.4",

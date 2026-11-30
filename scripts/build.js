@@ -1,6 +1,5 @@
-// Builds the single-file pages in dist/:
-//   dist/index.html    the classic ribbed organizer viewer (src/template.html + src/organizer-geom.js)
-//   dist/builder.html  the modular builder (src/builder.html + src/modular/*.js + the Manifold geometry library)
+// Builds dist/index.html, the single-file builder app: src/index.html with src/modular/*.js and the Manifold
+// geometry library (glue + wasm as base64) inlined, so the page needs nothing but three.js from the CDN.
 // KERNEL=stub swaps the real geometry kernel for src/modular/kernel-stub.js (plain boxes), for UI work.
 const fs = require('fs');
 const path = require('path');
@@ -15,17 +14,9 @@ function fill(tpl, marker, text, required) {
   return tpl.split(marker).join(text);
 }
 
-// classic viewer
 {
-  const tpl = read('src/template.html');
-  fs.writeFileSync(path.join(root, 'dist/index.html'), fill(tpl, '/*__GEOM__*/', read('src/organizer-geom.js'), true));
-  console.log('wrote dist/index.html');
-}
-
-// modular builder
-if (exists('src/builder.html')) {
   const stub = process.env.KERNEL === 'stub' || !exists('src/modular/kernel.js');
-  let html = read('src/builder.html');
+  let html = read('src/index.html');
   html = fill(html, '/*__CATALOG__*/', safe(read('src/modular/catalog.js')), true);
   html = fill(html, '/*__LAYOUT__*/', safe(read('src/modular/layout.js')), true);
   html = fill(html, '/*__EDITOR__*/', exists('src/modular/editor.js') ? safe(read('src/modular/editor.js')) : '');
@@ -43,6 +34,6 @@ if (exists('src/builder.html')) {
     // only the quoted marker is replaced, so code may name the global without it being swapped out too
     html = fill(html, '"__MANIFOLD_WASM_B64__"', '"' + fs.readFileSync(path.join(dir, 'manifold.wasm')).toString('base64') + '"', true);
   }
-  fs.writeFileSync(path.join(root, 'dist/builder.html'), html);
-  console.log('wrote dist/builder.html (' + (html.length / 1024).toFixed(0) + ' KB' + (stub ? ', STUB kernel' : '') + ')');
+  fs.writeFileSync(path.join(root, 'dist/index.html'), html);
+  console.log('wrote dist/index.html (' + (html.length / 1024).toFixed(0) + ' KB' + (stub ? ', STUB kernel' : '') + ')');
 }

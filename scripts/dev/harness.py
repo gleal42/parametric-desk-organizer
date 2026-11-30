@@ -1,4 +1,4 @@
-"""Shared Playwright helpers for driving dist/builder.html in headless Chrome.
+"""Shared Playwright helpers for driving dist/index.html in headless Chrome.
 
 Test-only: the page itself loads three.js and the fonts from the CDN. Where the
 sandbox blocks those hosts, the requests are answered from node_modules (three)
@@ -7,7 +7,7 @@ and, when present, from font files unpacked under $BUILDER_FONTS (default
 
     from harness import Session
     with Session('phone') as s:        # 'phone' | 'desktop', dark=True for the dark theme
-        s.open()                       # loads dist/builder.html and waits for the app
+        s.open()                       # loads dist/index.html and waits for the app
         s.page.click('#tab-print')
         s.shot('print')                # -> $BUILDER_SHOTS/print.png (default /tmp/shots)
     # leaving the block fails the run if the page logged an error
@@ -19,7 +19,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-PAGE = 'file://' + os.path.join(ROOT, 'dist', 'builder.html')
+PAGE = 'file://' + os.path.join(ROOT, 'dist', 'index.html')
 SHOTS = os.environ.get('BUILDER_SHOTS', '/tmp/shots')
 FONTS = os.environ.get('BUILDER_FONTS', '/tmp/fonts')
 THREE = os.path.join(ROOT, 'node_modules', 'three')
