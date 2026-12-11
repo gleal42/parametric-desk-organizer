@@ -4,9 +4,11 @@ A builder for ribbed, 3D-printable desk organizers. You assemble an organizer fr
 
 **Open the builder:** https://gleal42.github.io/parametric-desk-organizer/
 
-![Original sketch](docs/sketch.jpg)
+| Desk set | Classic trio |
+|:---:|:---:|
+| ![Desk set template: drawers, notebook slot, pen cup, pen block and tray](docs/images/desk-set.png) | ![Classic trio template: book slot, pen cup and post-it tray](docs/images/classic.png) |
 
-It started from this sketch: a pen cup, a book slot and a post-it tray. That layout is still there as the **Classic trio** template.
+Renders of two starter templates, made from the builder's own geometry with `scripts/dev/preview-parts.js`.
 
 ## Modules
 
